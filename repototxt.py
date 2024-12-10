@@ -1,13 +1,26 @@
-import os
 from github import Github
 from tqdm import tqdm
 
-# Set your GitHub token here
-GITHUB_TOKEN = os.getenv('GITHUB_TOKEN', 'YOUR TOKEN HERE')
+# Remove dotenv import and replace with simple file reading
+def load_env():
+    try:
+        with open('.env', 'r') as f:
+            for line in f:
+                if line.strip() and not line.startswith('#'):
+                    key, value = line.strip().split('=', 1)
+                    if key == 'GITHUB_TOKEN':
+                        return value.strip()
+    except FileNotFoundError:
+        return None
+
+# GitHub authentication token - required for API access
+GITHUB_TOKEN = load_env()
 
 def get_readme_content(repo):
     """
     Retrieve the content of the README file.
+    - Fetches and decodes the README.md file from the repository.
+    - Returns the content as UTF-8 text or a message if not found.
     """
     try:
         readme = repo.get_contents("README.md")
@@ -18,6 +31,9 @@ def get_readme_content(repo):
 def traverse_repo_iteratively(repo):
     """
     Traverse the repository iteratively to avoid recursion limits for large repositories.
+    - Creates a tree-like structure of the repository contents.
+    - Uses iteration instead of recursion to handle large repos.
+    - Returns a string representation of the file structure.
     """
     structure = ""
     dirs_to_visit = [("", repo.get_contents(""))]
